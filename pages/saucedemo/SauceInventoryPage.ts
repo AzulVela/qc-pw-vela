@@ -2,6 +2,7 @@ import { Locator, Page } from "@playwright/test";
 import { SauceHeader } from "./SauceHeader";
 
 export type ProductSortOption = "az" | "za" | "lohi" | "hilo";
+export type SocialNetwork = "x" | "facebook" | "linkedin";
 
 export class SauceInventoryPage {
   private readonly page: Page;
@@ -10,6 +11,9 @@ export class SauceInventoryPage {
   private readonly productPrices: Locator;
   private readonly inventoryItems: Locator;
   private readonly sortSelect: Locator;
+  // Se define un objeto clave y valor para los enlaces de redes sociales
+  // La clave es el nombre de la red social (ya definidas) y el valor es un Locator que apunta al enlace correspondiente en la página.
+  private readonly socialLinks: Record<SocialNetwork, Locator>;
   private readonly header: SauceHeader;
 
   constructor(page: Page) {
@@ -19,6 +23,11 @@ export class SauceInventoryPage {
     this.productPrices = page.locator('[data-test="inventory-item-price"]');
     this.inventoryItems = page.locator('[data-test="inventory-item"]');
     this.sortSelect = page.locator('[data-test="product-sort-container"]');
+    this.socialLinks = {
+      x: page.locator('[data-test="social-x"]'),
+      facebook: page.locator('[data-test="social-facebook"]'),
+      linkedin: page.locator('[data-test="social-linkedin"]'),
+    };
     this.header = new SauceHeader(page);
   }
 
@@ -67,5 +76,17 @@ export class SauceInventoryPage {
 
   async openInventoryDirectly(): Promise<void> {
     await this.page.goto("/inventory.html");
+  }
+
+  // Función para obtener el locator del enlace de una red social.
+  getSocialLink(network: SocialNetwork): Locator {
+    return this.socialLinks[network];
+  }
+
+  // Función para abrir el enlace de una red social en una nueva pestaña y devolver la página de esa pestaña.
+  async openSocialLink(network: SocialNetwork): Promise<Page> {
+    const popupPromise = this.page.waitForEvent("popup");
+    await this.socialLinks[network].click();
+    return popupPromise;
   }
 }
