@@ -173,6 +173,7 @@ test.describe("SauceDemo - Redes sociales", { tag: ["@saucedemo", "@social"] }, 
       await test.step("Valida el enlace", async () => {
         await expect(link).toBeVisible(); // Verifica que el enlace sea visible antes de hacer clic
         await expect(link).toHaveAttribute("href", socialLink.href); // Verifica que el enlace tenga el atributo href correcto
+        await expect(link).toHaveAttribute("target", "_blank"); // Verifica que el enlace tenga el atributo target="_blank", es decir, que esta configurado para abrirse en una nueva pestaña
       });
 
       await test.step("Abre la pestaña nueva y vuelve a SauceDemo", async () => {
