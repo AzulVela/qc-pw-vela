@@ -1,6 +1,7 @@
 import { expect, test } from "../fixtures/saucedemo.fixture";
 import { SauceInventoryPage } from "../../pages/saucedemo/SauceInventoryPage";
 import { SauceProductDetailPage } from "../../pages/saucedemo/SauceProductDetailPage";
+import type { SocialNetwork } from "../../pages/saucedemo/SauceInventoryPage";
 
 type InventoryProduct = { name: string; price: string };
 
@@ -140,4 +141,48 @@ test.describe(
       },
     );
   },
+);
+
+test.describe("SauceDemo - Redes sociales", { tag: ["@saucedemo", "@social"] }, () => {
+  const socialLinks: Array<{
+    network: SocialNetwork;
+    href: string;
+  }> = [
+      {
+        network: "x",
+        href: "https://x.com/saucelabs",
+      },
+      {
+        network: "facebook",
+        href: "https://www.facebook.com/saucelabs",
+      },
+      {
+        network: "linkedin",
+        href: "https://www.linkedin.com/company/sauce-labs/",
+      },
+    ];
+
+  for (const socialLink of socialLinks) {
+    test(`Abre ${socialLink.network} en una pestaña nueva`, async ({
+      authenticatedInventoryPage,
+      page,
+    }) => {
+      // Obtengo el locator del enlace de la red social que estoy probando
+      const link = authenticatedInventoryPage.getSocialLink(socialLink.network);
+
+      await test.step("Valida el enlace", async () => {
+        await expect(link).toBeVisible(); // Verifica que el enlace sea visible antes de hacer clic
+        await expect(link).toHaveAttribute("href", socialLink.href); // Verifica que el enlace tenga el atributo href correcto
+      });
+
+      await test.step("Abre la pestaña nueva y vuelve a SauceDemo", async () => {
+        const popup = await authenticatedInventoryPage.openSocialLink(
+          socialLink.network,
+        );
+        await popup.close();
+        await expect(page).toHaveURL(/inventory\.html/);
+      });
+    });
+  }
+},
 );
