@@ -1,6 +1,6 @@
 # Automatización Playwright - SauceDemo
 
-Suite E2E de Playwright y TypeScript para validar login, inventario, enlaces sociales y checkout de SauceDemo.
+Suite E2E de Playwright y TypeScript para validar login, inventario y flujo de compra de SauceDemo.
 
 ## Requisitos
 
